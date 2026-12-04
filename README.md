@@ -45,3 +45,6 @@ For a repo-specific map of the current tree, dependency snapshot, mermaid
 architecture diagram, MCP capability-verification notes, and agent workflow
 checklist, see [`docs/REPO_MAP.md`](docs/REPO_MAP.md).
 
+DeepGit project documentation introduced for issue tracking and strategic context:
+- [`DEEPGIT_RESEARCH_SUMMARY.md`](DEEPGIT_RESEARCH_SUMMARY.md)
+- [`DEEPGIT_ENHANCEMENT_ANALYSIS.md`](DEEPGIT_ENHANCEMENT_ANALYSIS.md)
