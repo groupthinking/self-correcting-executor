@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Brain, Sparkles, Network, Cpu, BarChart3, Zap } from 'lucide-react';
+import { Brain, Sparkles, Network, Cpu, ChartColumn, Zap } from 'lucide-react';
 import ComponentManager from './ComponentManager';
 import IntentExecutor from './IntentExecutor';
 import PatternVisualizer from './PatternVisualizer';
@@ -128,7 +128,7 @@ const Dashboard: React.FC = () => {
           color="pink"
         />
         <MetricCard
-          icon={BarChart3}
+          icon={ChartColumn}
           label="MCP Connections"
           value={metrics.mcpConnections}
           color="cyan"
