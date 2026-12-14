@@ -31,7 +31,9 @@ def test_dependabot_configuration_is_valid_and_complete():
     assert all(item["schedule"]["interval"] == "weekly" for item in updates)
 
 
-@pytest.mark.parametrize("package", ["react", "react-dom", "@types/react", "@types/react-dom"])
+@pytest.mark.parametrize(
+    "package", ["react", "react-dom", "@types/react", "@types/react-dom"]
+)
 def test_dependabot_defers_react_19_without_blocking_react_18(package):
     frontend = next(
         item
@@ -39,7 +41,11 @@ def test_dependabot_defers_react_19_without_blocking_react_18(package):
         if item["package-ecosystem"] == "npm" and item["directory"] == "/frontend"
     )
     rule = next(
-        (item for item in frontend.get("ignore", []) if item["dependency-name"] == package),
+        (
+            item
+            for item in frontend.get("ignore", [])
+            if item["dependency-name"] == package
+        ),
         None,
     )
     assert rule is not None, f"React 19 must be deferred for {package}"

@@ -10,6 +10,8 @@ let markup;
 before(async () => {
   server = await createServer({
     server: { middlewareMode: true, hmr: false },
+    // This test renders on the server; no browser dependency scan is needed.
+    optimizeDeps: { noDiscovery: true, include: [] },
     appType: 'custom',
   });
   const { default: IntentExecutor } = await server.ssrLoadModule(
