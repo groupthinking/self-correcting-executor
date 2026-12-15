@@ -64,12 +64,16 @@ def test_frontend_ci_propagates_validation_failures():
     assert job.get("continue-on-error", False) is False
     commands = {
         "Install dependencies (frontend)": "npm ci",
+        "Audit dependencies (frontend)": "npm audit --audit-level=high",
         "Lint (frontend)": "npm run lint",
         "Test (frontend)": "npm test",
         "Build (frontend)": "npm run build",
     }
+    steps = {item["name"]: item for item in job["steps"] if "name" in item}
     for name, command in commands.items():
-        step = next(item for item in job["steps"] if item.get("name") == name)
+        assert name in steps, f"Missing required frontend step: {name}"
+        step = steps[name]
+        assert "if" not in step
         assert step["run"].strip() == f"cd frontend\n{command}"
         assert step.get("continue-on-error", False) is False
 

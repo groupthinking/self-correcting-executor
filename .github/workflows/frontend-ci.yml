@@ -28,6 +28,10 @@ jobs:
         run: |
           cd frontend
           npm ci
+      - name: Audit dependencies (frontend)
+        run: |
+          cd frontend
+          npm audit --audit-level=high
       - name: Lint (frontend)
         run: |
           cd frontend
