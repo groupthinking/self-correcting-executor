@@ -9,6 +9,13 @@ import yaml
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/python-ci.yml"
 
 
+def test_required_check_runs_for_every_pull_request():
+    """Even docs, Dependabot config and frontend changes need the actions check."""
+    # BaseLoader keeps the GitHub Actions key "on" as a string.
+    triggers = yaml.load(WORKFLOW.read_text(), Loader=yaml.BaseLoader)["on"]
+    assert triggers["pull_request"] in ("", {})
+
+
 @pytest.mark.parametrize("result", ["success", "failure", "cancelled", "skipped", ""])
 def test_required_check_propagates_python_matrix_result(result, tmp_path):
     job = yaml.safe_load(WORKFLOW.read_text())["jobs"]["actions"]

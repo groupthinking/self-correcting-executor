@@ -11,15 +11,8 @@ on:
       - 'workflows/*.ts'
       - 'tools/typescript-validation/**'
       - '.github/workflows/python-ci.yml'
+  # master requires the actions job even for changes outside the push paths.
   pull_request:
-    paths:
-      - '**.py'
-      - 'requirements-ci.txt'
-      - 'pytest.ini'
-      - 'workflows/data/**'
-      - 'workflows/*.ts'
-      - 'tools/typescript-validation/**'
-      - '.github/workflows/python-ci.yml'
 
 jobs:
   lint-test:
