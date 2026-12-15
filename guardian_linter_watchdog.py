@@ -47,7 +47,7 @@ async def run_linter(file_path: Path):
                 )
 
 
-def watch_directory():
+async def watch_directory():
     """Watch the project directory for file changes."""
     logger.info(f"Watching for changes in: {PROJECT_ROOT}")
 

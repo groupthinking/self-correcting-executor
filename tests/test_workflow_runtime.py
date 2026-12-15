@@ -127,7 +127,7 @@ def provider_transport(monkeypatch):
 )
 @pytest.mark.asyncio
 async def test_actual_construction_template_propagates_records_into_real_analyzer_and_summary(
-    template, steps, field_capture, provider_transport, monkeypatch
+    template, steps, field_capture, provider_transport, monkeypatch, tmp_path
 ):
     observed = []
     original = PatternDetector.analyze_supplied_data
@@ -189,7 +189,9 @@ async def test_actual_construction_template_propagates_records_into_real_analyze
 
         app = FastAPI()
         namespace = {"app": app, "HTTPException": HTTPException, "datetime": datetime}
-        exec(compile(code, "generated_rfi_scaffold.py", "exec"), namespace)
+        scaffold = tmp_path / "generated_rfi_scaffold.py"
+        scaffold.write_text(code, encoding="utf-8")
+        exec(compile(scaffold.read_bytes(), str(scaffold), "exec"), namespace)
         response = TestClient(app).post(
             "/api/v1/rfi", params={"project_id": 17, "status": "Draft"}
         )
