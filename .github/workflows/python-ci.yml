@@ -56,5 +56,11 @@ jobs:
     if: always()
     steps:
       - name: Check lint-test results
+        env:
+          MATRIX_RESULT: ${{ needs.lint-test.result }}
         run: |
-          echo "Lint/test jobs completed"
+          if [ "$MATRIX_RESULT" != "success" ]; then
+            echo "::error::Python lint-test matrix ended with ${MATRIX_RESULT:-no result}"
+            exit 1
+          fi
+          echo "Python lint-test matrix passed"
