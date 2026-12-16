@@ -176,11 +176,8 @@ class DWaveQuantumConnector(MCPConnector):
         if not self.connected:
             raise RuntimeError("Not connected to D-Wave service")
 
-        if self.solver_info.get("type") != "QPU":
-            raise RuntimeError(
-                f"Real QPU required but got {self.solver_info.get('type')}. "
-                "No simulations allowed in production."
-            )
+        if not self.solver_info or self.solver_info.get("type") != "QPU":
+            raise RuntimeError("No D-Wave QPU available - real QPU required")
 
         return True
 
@@ -539,12 +536,6 @@ class DWaveQuantumConnector(MCPConnector):
             "available": DWAVE_AVAILABLE,
             "connection_status": ("connected" if self.connected else "disconnected"),
         }
-
-    async def ensure_real_qpu(self) -> bool:
-        """Ensure we're using a real QPU, not a simulator"""
-        if not self.solver_info or self.solver_info.get("type") != "QPU":
-            raise RuntimeError("No D-Wave QPU available - real QPU required")
-        return True
 
 
 # Example usage and testing

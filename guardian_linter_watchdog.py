@@ -27,27 +27,40 @@ logger = logging.getLogger(__name__)
 
 
 async def run_linter(file_path: Path):
-    """Run the linter on a specific file."""
-    if not any(part in EXCLUDED_DIRS for part in file_path.parts):
-        command = LINT_COMMAND + [str(file_path)]
-        logger.info(f"Guardian: Analyzing {file_path.relative_to(PROJECT_ROOT)}...")
+    """Report actual lint findings without stopping the watcher on a launch error."""
+    if any(part in EXCLUDED_DIRS for part in file_path.parts):
+        return
 
+    relative = file_path.relative_to(PROJECT_ROOT)
+    logger.info("Guardian: Analyzing %s...", relative)
+    try:
         process = await asyncio.create_subprocess_exec(
-            *command, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+            *LINT_COMMAND,
+            str(file_path),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
         )
-        stdout, stderr = await process.communicate()
+    except OSError as exc:
+        logger.error("Cannot start %s for %s: %s", LINT_COMMAND[0], relative, exc)
+        return
 
-        if process.returncode != 0:
-            logger.warning(
-                f"Guardian: Found issues in {file_path.relative_to(PROJECT_ROOT)}"
+    stdout, stderr = await process.communicate()
+    if process.returncode != 0:
+        # Pylint sends its findings to stdout, even when the exit code is nonzero.
+        logger.warning(
+            "Guardian: Found issues in %s (exit %s)", relative, process.returncode
+        )
+        if stdout:
+            logger.warning("%s", stdout.decode(errors="replace").strip())
+        if stderr:
+            logger.error(
+                "Linter error on %s:\n%s",
+                relative,
+                stderr.decode(errors="replace").strip(),
             )
-            if stderr:
-                logger.error(
-                    f"Linter error on {file_path.relative_to(PROJECT_ROOT)}:\n{stderr.decode().strip()}"
-                )
 
 
-def watch_directory():
+async def watch_directory():
     """Watch the project directory for file changes."""
     logger.info(f"Watching for changes in: {PROJECT_ROOT}")
 

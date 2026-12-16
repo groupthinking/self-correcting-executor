@@ -5,9 +5,14 @@ on:
   push:
     paths:
       - '**.py'
+      - 'requirements-ci.txt'
+      - 'pytest.ini'
+      - 'workflows/data/**'
+      - 'workflows/*.ts'
+      - 'tools/typescript-validation/**'
+      - '.github/workflows/python-ci.yml'
+  # master requires the actions job even for changes outside the push paths.
   pull_request:
-    paths:
-      - '**.py'
 
 jobs:
   lint-test:
@@ -21,6 +26,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install TypeScript validator
+        run: npm ci --ignore-scripts --prefix tools/typescript-validation
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -31,8 +41,7 @@ jobs:
         run: flake8 . || echo "Flake8 found issues but continuing CI"
         continue-on-error: true
       - name: Run tests with coverage
-        run: pytest --cov=. || echo "Tests failed but continuing CI"
-        continue-on-error: true
+        run: pytest --cov=.
 
   actions:
     runs-on: ubuntu-latest
@@ -40,5 +49,11 @@ jobs:
     if: always()
     steps:
       - name: Check lint-test results
+        env:
+          MATRIX_RESULT: ${{ needs.lint-test.result }}
         run: |
-          echo "Lint/test jobs completed"
+          if [ "$MATRIX_RESULT" != "success" ]; then
+            echo "::error::Python lint-test matrix ended with ${MATRIX_RESULT:-no result}"
+            exit 1
+          fi
+          echo "Python lint-test matrix passed"
