@@ -11,15 +11,8 @@ on:
       - 'workflows/*.ts'
       - 'tools/typescript-validation/**'
       - '.github/workflows/python-ci.yml'
+  # master requires the actions job even for changes outside the push paths.
   pull_request:
-    paths:
-      - '**.py'
-      - 'requirements-ci.txt'
-      - 'pytest.ini'
-      - 'workflows/data/**'
-      - 'workflows/*.ts'
-      - 'tools/typescript-validation/**'
-      - '.github/workflows/python-ci.yml'
 
 jobs:
   lint-test:
@@ -56,5 +49,11 @@ jobs:
     if: always()
     steps:
       - name: Check lint-test results
+        env:
+          MATRIX_RESULT: ${{ needs.lint-test.result }}
         run: |
-          echo "Lint/test jobs completed"
+          if [ "$MATRIX_RESULT" != "success" ]; then
+            echo "::error::Python lint-test matrix ended with ${MATRIX_RESULT:-no result}"
+            exit 1
+          fi
+          echo "Python lint-test matrix passed"

@@ -32,7 +32,7 @@ class TestMCPCompliance:
     def test_no_mock_endpoints(self, mcp_config):
         """Test that no mock endpoints are configured"""
         # This should raise an exception if any mock URLs are found
-        assert mcp_config.check_no_mocks() == True
+        assert mcp_config.check_no_mocks() is True
 
         # Verify all endpoints are real
         endpoints = mcp_config.get_endpoints()
@@ -62,6 +62,28 @@ class TestMCPCompliance:
                 pytest.skip(
                     f"{feature} not configured - set required environment variables"
                 )
+
+    @pytest.mark.asyncio
+    async def test_qpu_guard_rejects_stale_metadata_after_disconnect(self):
+        connector = DWaveQuantumConnector()
+        connector.connected = True
+        connector.solver_info = {"type": "QPU"}
+        assert await connector.ensure_real_qpu() is True
+
+        await connector.disconnect()
+        with pytest.raises(RuntimeError, match="Not connected"):
+            await connector.ensure_real_qpu()
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "metadata", [{}, {"type": "hybrid"}, {"type": "simulator"}]
+    )
+    async def test_qpu_guard_rejects_non_qpu_solvers(self, metadata):
+        connector = DWaveQuantumConnector()
+        connector.connected = True
+        connector.solver_info = metadata
+        with pytest.raises(RuntimeError, match="No D-Wave QPU available"):
+            await connector.ensure_real_qpu()
 
     @pytest.mark.asyncio
     async def test_quantum_requires_real_qpu(self):

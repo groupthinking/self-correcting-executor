@@ -174,7 +174,7 @@ class CodeGeneratorAgent:
             function_name=function_name,
             parameters=parameters,
             description=description,
-            validation_logic=validation_logic,
+            validation_logic=validation_logic.rstrip(),
             processing_logic=processing_logic,
         )
 
