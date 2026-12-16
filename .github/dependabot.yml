@@ -8,6 +8,15 @@ updates:
     directory: "/frontend"
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "react"
+        versions: [">=19.0.0 <20.0.0"]
+      - dependency-name: "react-dom"
+        versions: [">=19.0.0 <20.0.0"]
+      - dependency-name: "@types/react"
+        versions: [">=19.0.0 <20.0.0"]
+      - dependency-name: "@types/react-dom"
+        versions: [">=19.0.0 <20.0.0"]
   - package-ecosystem: "docker"
     directory: "/"
     schedule:

@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 from packaging.requirements import Requirement
+from packaging.specifiers import SpecifierSet
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,6 +29,53 @@ def test_dependabot_configuration_is_valid_and_complete():
         ("docker", "/"),
     }
     assert all(item["schedule"]["interval"] == "weekly" for item in updates)
+
+
+@pytest.mark.parametrize(
+    "package", ["react", "react-dom", "@types/react", "@types/react-dom"]
+)
+def test_dependabot_defers_react_19_without_blocking_react_18(package):
+    frontend = next(
+        item
+        for item in read_yaml(".github/dependabot.yml")["updates"]
+        if item["package-ecosystem"] == "npm" and item["directory"] == "/frontend"
+    )
+    rule = next(
+        (
+            item
+            for item in frontend.get("ignore", [])
+            if item["dependency-name"] == package
+        ),
+        None,
+    )
+    assert rule is not None, f"React 19 must be deferred for {package}"
+    assert rule["versions"] == [">=19.0.0 <20.0.0"]
+    # This rule uses only numeric comparators, shared by npm and SpecifierSet.
+    ignored_versions = SpecifierSet(rule["versions"][0].replace(" ", ","))
+    assert "19.0.0" in ignored_versions
+    assert "19.2.1" in ignored_versions
+    assert "18.2.0" not in ignored_versions
+    assert "18.3.1" not in ignored_versions
+    assert "20.0.0" not in ignored_versions
+
+
+def test_frontend_ci_propagates_validation_failures():
+    job = read_yaml(".github/workflows/frontend-ci.yml")["jobs"]["build"]
+    assert job.get("continue-on-error", False) is False
+    commands = {
+        "Install dependencies (frontend)": "npm ci",
+        "Audit dependencies (frontend)": "npm audit --audit-level=high",
+        "Lint (frontend)": "npm run lint",
+        "Test (frontend)": "npm test",
+        "Build (frontend)": "npm run build",
+    }
+    steps = {item["name"]: item for item in job["steps"] if "name" in item}
+    for name, command in commands.items():
+        assert name in steps, f"Missing required frontend step: {name}"
+        step = steps[name]
+        assert "if" not in step
+        assert step["run"].strip() == f"cd frontend\n{command}"
+        assert step.get("continue-on-error", False) is False
 
 
 @pytest.mark.parametrize(

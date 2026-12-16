@@ -1,11 +1,7 @@
 import React from 'react';
 import { LayoutDashboard, Terminal, Folder, Settings, Bot } from 'lucide-react';
 
-interface NavigationProps {
-  // Props to select active view can be added here
-}
-
-const Navigation: React.FC<NavigationProps> = () => {
+const Navigation: React.FC = () => {
   const navItems = [
     { icon: Bot, label: 'Logo', isLogo: true },
     { icon: LayoutDashboard, label: 'Dashboard' },
@@ -42,4 +38,4 @@ const Navigation: React.FC<NavigationProps> = () => {
   );
 };
 
-export default Navigation; 
+export default Navigation;

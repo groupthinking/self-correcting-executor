@@ -33,7 +33,7 @@ const Dashboard: React.FC = () => {
       try {
         const response = await axios.get(`${API_BASE}/components`);
         return response.data;
-      } catch (error) {
+      } catch {
         return null;
       }
     },
@@ -48,11 +48,11 @@ const Dashboard: React.FC = () => {
         const data = await response.json();
 
         // Calculate metrics from actual data
-        const stats = data.all_stats || {};
+        const stats: Record<string, { executions?: number; successes?: number }> = data.all_stats || {};
         let totalExec = 0;
         let totalSuccess = 0;
 
-        Object.values(stats).forEach((stat: any) => {
+        Object.values(stats).forEach((stat) => {
           totalExec += stat.executions || 0;
           totalSuccess += stat.successes || 0;
         });
