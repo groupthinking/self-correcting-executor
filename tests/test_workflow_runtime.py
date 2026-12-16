@@ -127,7 +127,7 @@ def provider_transport(monkeypatch):
 )
 @pytest.mark.asyncio
 async def test_actual_construction_template_propagates_records_into_real_analyzer_and_summary(
-    template, steps, field_capture, provider_transport, monkeypatch
+    template, steps, field_capture, provider_transport, monkeypatch, cache
 ):
     observed = []
     original = PatternDetector.analyze_supplied_data
@@ -183,21 +183,30 @@ async def test_actual_construction_template_propagates_records_into_real_analyze
             result["outputs"]["instructions"], str
         )
         ast.parse(code)
-        from datetime import datetime
-        from fastapi import FastAPI, HTTPException
+        assert all(line == line.rstrip() for line in code.splitlines())
         from fastapi.testclient import TestClient
 
-        app = FastAPI()
-        namespace = {"app": app, "HTTPException": HTTPException, "datetime": datetime}
-        exec(compile(code, "generated_rfi_scaffold.py", "exec"), namespace)
-        response = TestClient(app).post(
-            "/api/v1/rfi", params={"project_id": 17, "status": "Draft"}
+        # Use the generated endpoint unchanged in a minimal host application.
+        module = (
+            "from datetime import datetime\n"
+            "from fastapi import FastAPI, HTTPException\n\n"
+            "app = FastAPI()\n\n" + code
         )
-        assert response.status_code == 200
-        assert response.json()["result"]["data"] == {
-            "project_id": 17,
-            "status": "Draft",
-        }
+        # Keep a source file inside the coverage root through report generation.
+        # Only execute the in-memory module produced by this test.
+        scaffold = cache.mkdir("rfi_scaffold") / "generated_rfi_scaffold.py"
+        scaffold.write_text(module, encoding="utf-8")
+        namespace = {"__name__": "generated_rfi_scaffold"}
+        exec(compile(module, str(scaffold), "exec"), namespace)
+        with TestClient(namespace["app"]) as client:
+            params = {"project_id": 17, "status": "Draft"}
+            response = client.post("/api/v1/rfi", params=params)
+            assert response.status_code == 200
+            assert response.json()["result"]["data"] == params
+            for field, invalid in (("project_id", 0), ("status", "")):
+                response = client.post("/api/v1/rfi", params={**params, field: invalid})
+                assert response.status_code == 400
+                assert response.json()["detail"] == f"{field} is required"
         # This is an executable scaffold, not implemented RFI approval/persistence.
 
 

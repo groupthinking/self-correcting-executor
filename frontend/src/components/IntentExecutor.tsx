@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Terminal, Send, Loader, CheckCircle, XCircle, Code, Sparkles } from 'lucide-react';
+import { Terminal, Send, Loader, CircleCheck, CircleX, Code, Sparkles } from 'lucide-react';
 
 interface StepResult {
   step: string;
@@ -109,8 +109,8 @@ const IntentExecutor: React.FC = () => {
               value={intent}
               onChange={(e) => setIntent(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleExecute()}
-              actual="Tell the AI what to build or analyze..."
-              className="w-full px-4 py-3 bg-gray-800/50 border border-gray-600 rounded-lg text-white actual-gray-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/20"
+              placeholder="Tell the AI what to build or analyze..."
+              className="w-full px-4 py-3 bg-gray-800/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/20"
               disabled={loading}
             />
             <button
@@ -143,7 +143,7 @@ const IntentExecutor: React.FC = () => {
 
         {error && (
           <div className="bg-red-900/20 border border-red-500 rounded-lg p-4 flex items-start gap-3">
-            <XCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+            <CircleX className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
             <div className="text-sm text-red-300">{error}</div>
           </div>
         )}
@@ -152,7 +152,7 @@ const IntentExecutor: React.FC = () => {
           <div className="space-y-4">
             <div className="bg-green-900/20 border border-green-500 rounded-lg p-4">
               <h3 className="font-semibold text-green-300 mb-2 flex items-center gap-2">
-                <CheckCircle className="w-5 h-5" />
+                <CircleCheck className="w-5 h-5" />
                 Execution Complete
               </h3>
               <div className="space-y-2 text-sm">
@@ -179,9 +179,9 @@ const IntentExecutor: React.FC = () => {
                       {step.step.replace('_', ' ')}
                     </span>
                     {step.status === 'success' ? (
-                      <CheckCircle className="w-5 h-5 text-green-400" />
+                      <CircleCheck className="w-5 h-5 text-green-400" />
                     ) : (
-                      <XCircle className="w-5 h-5 text-red-400" />
+                      <CircleX className="w-5 h-5 text-red-400" />
                     )}
                   </div>
                   
