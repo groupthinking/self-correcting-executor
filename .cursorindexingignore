@@ -1,0 +1,34 @@
+# Excluded from Cursor / Grok Build semantic indexing only. Unlike .cursorignore,
+# agents can still open and grep these paths on demand. Keeping low-signal files
+# out of the index makes retrieval cheaper and returns fewer irrelevant chunks.
+
+# Lockfiles (huge, machine-generated)
+**/package-lock.json
+
+# Point-in-time session summaries and analysis reports; current truth is in
+# README.md, AGENTS.md and docs/REPO_MAP.md
+CURSOR_WORKSPACE_OPTIMIZATION.md
+FRONTEND_SUMMARY.md
+GIT_PUSH_SUMMARY.md
+IMPLEMENTATION_SUMMARY.md
+MCP_CLEANUP_SUMMARY.md
+PROJECT_ANALYSIS_REPORT.md
+PYTHON_VERSION_FIX.md
+REPO_STRUCTURE_ANALYSIS.md
+UPDATE_EXECUTION_SUMMARY.md
+json_serialization_bug_fix_summary.md
+
+# Product/strategy essays and imported research, not code context
+Quantum Agent Networks_ A Revolutionary Business A.md
+hyperion_nexus_quantum_mcp_fusion_os_prd.md
+desktop-extensions-analysis.md
+DO_YOU_NEED_MCP.md
+DEEPGIT_ENHANCEMENT_ANALYSIS.md
+DEEPGIT_RESEARCH_SUMMARY.md
+docs/planning/
+docs/tasks/
+
+# Archived upstream ports and UI scratch assets
+ported/
+ui/
+test_data/

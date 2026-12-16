@@ -16,7 +16,6 @@ frontend/build/
 ui/Build a Website Guide/
 logs/
 memory/
-cursor_installing_docker_and_integratin.md
 *.pyc
 .pytest_cache/
 .coverage

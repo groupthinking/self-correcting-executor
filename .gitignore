@@ -240,8 +240,8 @@ cython_debug/
 # VS Code
 .vscode/
 
-# Cursor
-.cursor/
+# Cursor (the committed cloud environment definition is re-included below the *.json rule)
+.cursor/*
 
 # macOS
 .DS_Store
@@ -376,6 +376,7 @@ test_reports/
 !package-lock.json
 !tsconfig.json
 !tsconfig.node.json
+!.cursor/environment.json
 
 # Security
 *.key
@@ -430,3 +431,7 @@ agent_trajectory.png
 
 # Reviewed provenance for imported workflow definitions (not runtime data).
 !/workflows/source_manifest.json
+
+# Generated repo dumps and editor backups (re-created by tools; never useful in git)
+repomix-output.xml
+*.bak[0-9]

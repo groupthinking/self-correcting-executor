@@ -9,6 +9,11 @@ early_access: true
 enable_free_tier: true
 
 reviews:
+  path_filters:
+    - "!**/package-lock.json"
+    - "!ui/**"
+    - "!ported/**"
+    - "!test_data/**"
   profile: "assertive"  # More thorough reviews for complex quantum/AI systems
   request_changes_workflow: true  # Ensure quality gates
   high_level_summary: true
@@ -21,7 +26,7 @@ reviews:
   fail_commit_status: true  # Fail on critical issues
   collapse_walkthrough: false
   changed_files_summary: true
-  sequence_diagrams: true  # Useful for A2A communication flows
+  sequence_diagrams: false
   assess_linked_issues: true
   related_issues: true
   related_prs: true
@@ -29,7 +34,7 @@ reviews:
   auto_apply_labels: true  # Auto-apply relevant labels
   suggested_reviewers: true
   auto_assign_reviewers: false
-  poem: true  # Keep it fun!
+  poem: false
   
   labeling_instructions:
     - label: "quantum"
@@ -78,22 +83,22 @@ reviews:
 
   finishing_touches:
     docstrings:
-      enabled: true
+      enabled: false
     unit_tests:
-      enabled: true
+      enabled: false
 
   tools:
     # Python tools
     ruff:
       enabled: true
     pylint:
-      enabled: true
+      enabled: false  # ruff here and flake8 in CI already cover Python lint
     
     # Security tools
     gitleaks:
       enabled: true
     checkov:
-      enabled: true
+      enabled: false  # no IaC beyond Dockerfile/compose; hadolint and actionlint cover those
     semgrep:
       enabled: true
       config_file: ""
@@ -102,7 +107,7 @@ reviews:
     eslint:
       enabled: true
     biome:
-      enabled: true
+      enabled: false  # eslint covers the frontend
     
     # Infrastructure tools
     shellcheck:
@@ -125,7 +130,7 @@ reviews:
       enabled: true
       timeout_ms: 120000  # Extended timeout for quantum computations
     languagetool:
-      enabled: true
+      enabled: false
       enabled_rules: []
       disabled_rules: []
       enabled_categories: []

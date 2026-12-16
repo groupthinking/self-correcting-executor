@@ -1,7 +1,17 @@
-.PHONY: up down build logs health test clean quantum quantum-down quantum-logs quantum-test setup-dwave test-debug watch
+.PHONY: up down build logs health test clean quantum quantum-down quantum-logs quantum-test setup-dwave test-debug watch setup check check-ci
 
 # Default target
 default: up
+
+# Docker-free verification (same commands as CI; see scripts/check.sh)
+setup:
+	scripts/install-dev-deps.sh
+
+check:
+	scripts/check.sh fast
+
+check-ci:
+	scripts/check.sh ci
 
 # Standard Development Commands
 up:
@@ -23,9 +33,7 @@ logs:
 health:
 	curl -f http://localhost:8080/health || echo "Health check failed"
 
-test:
-	@echo "🧪 Running standard tests..."
-	docker-compose exec app python -m pytest tests/ -v
+test: check
 
 # Quantum Development Commands 
 quantum:
