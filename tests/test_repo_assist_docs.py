@@ -35,3 +35,18 @@ def test_repo_skills_are_present_and_repo_specific():
         content = skill_path.read_text()
         assert f"name: {name}" in content
         assert "self-correcting-executor" in content
+
+
+def test_deepgit_docs_exist_with_expected_headings():
+    docs = {
+        "DEEPGIT_RESEARCH_SUMMARY.md": "# DeepGit Project Research Summary",
+        "DEEPGIT_ENHANCEMENT_ANALYSIS.md": (
+            "# How DeepGit Enhances Your Established Framework"
+        ),
+    }
+
+    for doc_name, expected_heading in docs.items():
+        path = REPO_ROOT / doc_name
+        assert path.exists(), f"Missing documentation file: {doc_name}"
+        content = path.read_text()
+        assert expected_heading in content
